@@ -343,15 +343,6 @@ class MercuryClient:
             raise MercuryError(f"Error validating webhook")
         return resp
 
-    ##############################################################################
-    def verify_webhook(self, webhook_id: str) -> Dict[str, Any]:
-        
-        url = f"{self.base_url}/webhooks/{webhook_id}/verify"
-
-        resp = requests.post(url, headers=self._headers())
-        if not resp.ok:
-            raise MercuryError(f"Error validating webhook")
-        return resp
 
     ##############################################################################
     def delete_webhook(self, webhook_id: str) -> Dict[str, Any]:
