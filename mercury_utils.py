@@ -3,6 +3,7 @@ import time
 import re
 import hmac
 import hashlib
+import json
 from typing import Optional, Tuple
 
 ################################################################################
@@ -108,3 +109,30 @@ def verify_mercury_webhook(raw_body: bytes, header_value: str) -> bool:
 
     # Constant-time compare
     return hmac.compare_digest(computed_sig_hex, received_sig_hex)
+
+
+################################################################################
+# This can be called from a FLASK route handler 
+################################################################################
+def verify_webhook_request(request):
+    try:
+        raw_body = request.get_data()  # IMPORTANT: raw bytes
+
+        sig_header = request.headers.get("Mercury-Signature")  # :contentReference[oaicite:6]{index=6}
+        if not verify_mercury_webhook(raw_body, sig_header):
+            msg = "Signature verification failed"
+            raise Exception(msg)
+        
+    except Exception as e:
+        print(f"Mercury Webhook Error: {str(e)}")
+        return None
+
+    try:
+        event = request.get_json()
+        return event
+
+    except Exception as e:
+        print(f"Mercury Webhook Email Error: {str(e)}")
+        return None
+
+    
